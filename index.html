@@ -864,14 +864,17 @@ function offerDoc(e){const d=docOf('offers',e.id),def={role:e.role||'',dept:e.de
   return d?{...def,...strip(d)}:def}
 function offerHtml(o,e){const s=settings(),annual=r2(num(o.salary)*12);
   return `<div class="letter">
-  <div class="letter-head"><div><b>${esc(s.company||'Aeroverve Travels')}</b>${s.address?`<div class="addr">${esc(s.address)}</div>`:''}</div><div class="r"><span class="eyebrow">Offer of employment</span><b>${fmtDate(o.issueDate||todayISO())}</b></div></div>
+  <div class="letter-head"><div><b>${esc(s.company||'Aeroverve Travels')}</b>${s.address?`<div class="addr">${esc(s.address)}</div>`:''}</div><div class="r"><span class="eyebrow">Offer of employment</span></div></div>
   <p>Dear ${esc(e.name)},</p>
   <p>We are pleased to offer you the position of <b>${esc(o.role||'—')}</b> in the <b>${esc(o.dept||'—')}</b> department at ${esc(s.company||'Aeroverve Travels')}. This letter sets out the key terms of your employment with us.</p>
   <div class="kv">
-    <div><span>Designation</span><b>${esc(o.role||'—')}</b></div><div><span>Department</span><b>${esc(o.dept||'—')}</b></div>
-    <div><span>Employment type</span><b>${esc(o.type||'—')}</b></div><div><span>Date of joining</span><b>${fmtDate(o.joinDate)}</b></div>
+    <div><span>Employee code</span><b class="mono">${esc(e.code)}</b></div><div><span>Designation</span><b>${esc(o.role||'—')}</b></div>
+    <div><span>Department</span><b>${esc(o.dept||'—')}</b></div><div><span>Employment type</span><b>${esc(o.type||'—')}</b></div>
+    <div><span>Date of joining</span><b>${fmtDate(o.joinDate)}</b></div><div><span>Probation period</span><b>${num(o.probationMonths)||0} months</b></div>
     <div><span>Work location</span><b>${esc(o.workLocation||'—')}</b></div><div><span>Reporting to</span><b>${esc(o.reportingManager||'—')}</b></div>
-    <div><span>Monthly salary</span><b class="mono">${money(o.salary)}</b></div><div><span>Annual CTC</span><b class="mono">${money(annual)}</b></div>
+    <div><span>Email</span><b>${esc(e.email||'—')}</b></div><div><span>Contact no.</span><b>${esc(e.phone||'—')}</b></div>
+    <div><span>Monthly salary</span><b class="mono">${money(o.salary)}</b></div>
+    <div><span>Annual CTC</span><b class="mono">${money(annual)}</b></div>
   </div>
   <h3>Terms &amp; conditions</h3>
   <div class="terms">${(o.terms||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>`<p>${esc(l.replace(/^[•\-*]\s*/,''))}</p>`).join('')||'<p class="muted">No terms added yet.</p>'}</div>
@@ -922,14 +925,13 @@ function drawOffer(doc,o,e){
   try{doc.addImage(LOGO_B64,'JPEG',L,y,16,16)}catch(err){}
   doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...ink);doc.text(pdfSafe(s.company||'Aeroverve Travels'),L+22,y+7);
   if(s.address){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);const al=doc.splitTextToSize(pdfSafe(s.address),58);doc.text(al,L+22,y+12.5)}
-  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...muted);doc.text('Date: '+fmtDate(o.issueDate||todayISO()),R,y+6,{align:'right'});
   y+=27;doc.setDrawColor(...teal);doc.setLineWidth(.6);doc.line(L,y,R,y);y+=14;
   doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(...teal);doc.text('OFFER OF EMPLOYMENT',CX,y,{align:'center'});y+=13;
   doc.setFont('helvetica','normal');doc.setTextColor(...ink);
   y=pdfParas(doc,'Dear '+e.name+',',L,y,R-L,10.5,5.8)+7;
   y=pdfParas(doc,`We are pleased to offer you the position of ${o.role||'the role discussed'} in the ${o.dept||'—'} department at ${s.company||'Aeroverve Travels'}. This letter sets out the key terms of your employment with us.`,L,y,R-L,10.5,5.8)+11;
   const annual=r2(num(o.salary)*12);
-  const rows=[['Designation',o.role||'—'],['Department',o.dept||'—'],['Employment type',o.type||'—'],['Date of joining',fmtDate(o.joinDate)],['Work location',o.workLocation||'—'],['Reporting to',o.reportingManager||'—'],['Monthly salary',moneyPlain(num(o.salary))],['Annual CTC',moneyPlain(annual)]];
+  const rows=[['Employee code',e.code],['Designation',o.role||'—'],['Department',o.dept||'—'],['Employment type',o.type||'—'],['Date of joining',fmtDate(o.joinDate)],['Probation period',(num(o.probationMonths)||0)+' months'],['Work location',o.workLocation||'—'],['Reporting to',o.reportingManager||'—'],['Email',e.email||'—'],['Contact no.',e.phone||'—'],['Monthly salary',moneyPlain(num(o.salary))],['Annual CTC',moneyPlain(annual)]];
   const rh=10,rowsPerCol=Math.ceil(rows.length/2),boxH=rowsPerCol*rh+9;ensure(boxH+12);
   doc.setFillColor(238,243,244);doc.rect(L,y,R-L,boxH,'F');
   const gutter=8,colW=(R-L-gutter)/2,col0=L+8,col1=L+colW+gutter+2;
