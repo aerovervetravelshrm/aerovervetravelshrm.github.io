@@ -186,7 +186,7 @@ td .who span{font-size:12px;color:var(--muted)}
 /* ID card */
 .idcard-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
 .idcard-cell{display:flex;flex-direction:column;align-items:center;gap:8px}
-.idcard{--p-ink:#16232C;--p-muted:#5D6B74;--p-line:#D9E0E3;width:100%;max-width:338px;aspect-ratio:85.6/54;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.18);border:1px solid var(--p-line);display:flex;flex-direction:column;color:var(--p-ink)}
+.idcard{--p-ink:#16232C;--p-muted:#5D6B74;--p-line:#D9E0E3;width:100%;max-width:338px;aspect-ratio:85.6/54;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.18);border:3px solid #0D6B66;display:flex;flex-direction:column;color:var(--p-ink)}
 .idcard-top{background:#0D6B66;color:#fff;padding:7px 10px;display:flex;align-items:center;gap:8px;flex:none}
 .idcard-top img{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#fff;flex:none}
 .idcard-top b{font-family:var(--f-display);font-size:12px;line-height:1.15;display:block}
@@ -803,8 +803,6 @@ function idCardView(e){openView('ID card · '+e.name,idCardHtml(e),`<button clas
 function drawIdCard(doc,e,x,y){
   const s=settings(),teal=[13,107,102],ink=[22,35,43],muted=[93,107,116],soft=[211,235,232],w=CARD_W,h=CARD_H;
   const firstLine=(txt,maxW)=>{const ln=doc.splitTextToSize(pdfSafe(txt),maxW);return ln&&ln.length?ln[0]:''};
-  doc.setDrawColor(...muted);doc.setLineWidth(.3);
-  if(doc.roundedRect)doc.roundedRect(x,y,w,h,2.5,2.5);else doc.rect(x,y,w,h);
   const bandH=11;
   doc.setFillColor(...teal);doc.rect(x,y,w,bandH,'F');
   try{doc.addImage(LOGO_B64,'JPEG',x+2.3,y+1.6,7.8,7.8)}catch(err){}
@@ -834,7 +832,9 @@ function drawIdCard(doc,e,x,y){
   doc.setLineWidth(.15);doc.line(x+3,fy-3,x+w-3,fy-3);
   doc.setFont('helvetica','normal');doc.setFontSize(5.3);doc.setTextColor(...muted);
   doc.text('Blood group: '+pdfSafe(e.bloodGroup||'-'),x+3,fy+0.6);
-  doc.text(fmtDate(e.joinDate),x+w-3,fy+0.6,{align:'right'})}
+  doc.text(fmtDate(e.joinDate),x+w-3,fy+0.6,{align:'right'});
+  const bw=1,bi=bw/2;doc.setDrawColor(...teal);doc.setLineWidth(bw);
+  if(doc.roundedRect)doc.roundedRect(x+bi,y+bi,w-bw,h-bw,2.3,2.3);else doc.rect(x+bi,y+bi,w-bw,h-bw)}
 function idCardPdf(e){const J=window.jspdf?.jsPDF;if(!J){toast('The PDF tool did not load. Check your connection and reload the page.');return}
   const doc=new J({unit:'mm',format:[CARD_W,CARD_H],orientation:'l'});drawIdCard(doc,e,0,0);
   const company=(settings().company||'Aeroverve Travels').trim().replace(/\s+/g,'_'),name=String(e.name).trim().replace(/\s+/g,'_');
