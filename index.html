@@ -196,7 +196,13 @@ td .who span{font-size:12px;color:var(--muted)}
 .idcard-info{min-width:0}
 .idcard-info b{display:block;font-size:14px;font-family:var(--f-display);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .idcard-info span{display:block;font-size:10px;color:var(--p-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.idcard-code{font-family:var(--f-mono);font-size:11px;background:#D3EBE8;color:#0D6B66;border-radius:4px;padding:2px 6px;display:inline-block;margin-top:4px}
+.idcard-info small{display:block;font-size:7px;letter-spacing:.07em;text-transform:uppercase;color:var(--p-muted);margin-top:3px}
+.idcard-code{font-family:var(--f-mono);font-size:11px;background:#D3EBE8;color:#0D6B66;border-radius:4px;padding:2px 6px;display:inline-block;margin-top:2px}
+.idcard-details{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:0 10px 6px;font-size:9px;flex:none}
+.idcard-details div{display:flex;justify-content:space-between;gap:4px;min-width:0}
+.idcard-details div.full{grid-column:1/-1}
+.idcard-details span{color:var(--p-muted);flex:none}
+.idcard-details b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;min-width:0}
 .idcard-foot{border-top:1px dashed var(--p-line);padding:6px 10px;display:flex;justify-content:space-between;font-size:8.5px;color:var(--p-muted);flex:none}
 
 /* photo upload field */
@@ -491,6 +497,7 @@ function empForm(e){
       {name:'email',label:'Work email',type:'email',value:e.email},{name:'phone',label:'Phone',type:'tel',value:e.phone},
       {name:'salary',label:'Monthly base salary',type:'number',min:0,step:'any',value:e.salary,hint:'In '+s.currency},
       {name:'manager',label:'Reports to',type:'select',options:[['','—'],...empOptions(active().filter(x=>x.id!==e.id))],value:e.manager||''},{name:'emergency',label:'Emergency contact',value:e.emergency,hint:'Name and number'},{name:'bank',label:'Bank account (last 4 digits)',value:e.bank,hint:'Shown masked on salary slips'},
+      {name:'dob',label:'Date of birth',type:'date',value:e.dob,hint:'Shown on the ID card'},
       {name:'bloodGroup',label:'Blood group',value:e.bloodGroup,hint:'Shown on the ID card, e.g. O+'},
       {name:'photo',label:'Photo',type:'photo',value:e.photo,full:true,hint:'Used on the ID card. A square photo works best.'},
       {name:'notes',label:'Notes',type:'textarea',full:true,value:e.notes}
@@ -774,8 +781,14 @@ function idCardHtml(e){const s=settings();
         <b title="${esc(e.name)}">${esc(e.name)}</b>
         <span title="${esc(e.role||'')}">${esc(e.role||'—')}</span>
         <span title="${esc(e.dept||'')}">${esc(e.dept||'—')}</span>
+        <small>Employee code</small>
         <span class="idcard-code">${esc(e.code)}</span>
       </div>
+    </div>
+    <div class="idcard-details">
+      <div><span>DOB</span><b>${e.dob?fmtShort(e.dob):'—'}</b></div>
+      <div><span>Contact</span><b title="${esc(e.phone||'')}">${esc(e.phone||'—')}</b></div>
+      <div class="full"><span>Email</span><b title="${esc(e.email||'')}">${esc(e.email||'—')}</b></div>
     </div>
     <div class="idcard-foot"><span>Blood group ${esc(e.bloodGroup||'—')}</span><span>Joined ${fmtShort(e.joinDate)}</span></div>
   </div>`}
@@ -792,28 +805,36 @@ function drawIdCard(doc,e,x,y){
   const firstLine=(txt,maxW)=>{const ln=doc.splitTextToSize(pdfSafe(txt),maxW);return ln&&ln.length?ln[0]:''};
   doc.setDrawColor(...muted);doc.setLineWidth(.3);
   if(doc.roundedRect)doc.roundedRect(x,y,w,h,2.5,2.5);else doc.rect(x,y,w,h);
-  const bandH=13;
+  const bandH=11;
   doc.setFillColor(...teal);doc.rect(x,y,w,bandH,'F');
-  try{doc.addImage(LOGO_B64,'JPEG',x+2.5,y+2.2,8.6,8.6)}catch(err){}
-  doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(255,255,255);
-  doc.text(firstLine((s.company||'Aeroverve Travels').toUpperCase(),w-16),x+13,y+6.2);
-  doc.setFont('helvetica','normal');doc.setFontSize(5.8);
-  doc.text('STAFF IDENTITY CARD',x+13,y+10.2);
-  const pw=24,ph=29,px=x+3,py=y+bandH+3.5;
+  try{doc.addImage(LOGO_B64,'JPEG',x+2.3,y+1.6,7.8,7.8)}catch(err){}
+  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(255,255,255);
+  doc.text(firstLine((s.company||'Aeroverve Travels').toUpperCase(),w-15),x+12,y+5.4);
+  doc.setFont('helvetica','normal');doc.setFontSize(5.4);
+  doc.text('STAFF IDENTITY CARD',x+12,y+8.8);
+  const pw=21,ph=23,px=x+3,py=y+bandH+2.5;
   try{if(e.photo)doc.addImage(e.photo,'JPEG',px,py,pw,ph);else{doc.setFillColor(...soft);doc.rect(px,py,pw,ph,'F')}}catch(err){doc.setFillColor(...soft);doc.rect(px,py,pw,ph,'F')}
   doc.setDrawColor(...muted);doc.setLineWidth(.2);doc.rect(px,py,pw,ph);
-  const ix=px+pw+3.5,iw=x+w-2.5-ix;let ty=py+4.5;
-  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...ink);doc.text(firstLine(e.name,iw),ix,ty);ty+=5;
-  doc.setFont('helvetica','normal');doc.setFontSize(7.3);doc.setTextColor(...muted);
-  doc.text(firstLine(e.role||'-',iw),ix,ty);ty+=4;
-  doc.text(firstLine(e.dept||'-',iw),ix,ty);ty+=5.5;
-  doc.setFont('helvetica','bold');doc.setFontSize(8.3);doc.setTextColor(...teal);
-  doc.text('ID '+pdfSafe(e.code),ix,ty);
-  const fy=y+h-4.2;
+  const ix=px+pw+3,iw=x+w-2.5-ix;let ty=py+4;
+  doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(...ink);doc.text(firstLine(e.name,iw),ix,ty);ty+=4;
+  doc.setFont('helvetica','normal');doc.setFontSize(6.8);doc.setTextColor(...muted);
+  doc.text(firstLine(e.role||'-',iw),ix,ty);ty+=3.6;
+  doc.text(firstLine(e.dept||'-',iw),ix,ty);ty+=4.2;
+  doc.setFont('helvetica','normal');doc.setFontSize(5.2);doc.setTextColor(...muted);
+  doc.text('EMPLOYEE CODE',ix,ty);ty+=3.1;
+  doc.setFont('helvetica','bold');doc.setFontSize(7.6);doc.setTextColor(...teal);
+  doc.text(pdfSafe(e.code),ix,ty);
+  let dy=py+ph+3.2,half=(w-6)/2;
+  doc.setFont('helvetica','normal');doc.setFontSize(5.1);doc.setTextColor(...muted);
+  doc.text(firstLine('DOB: '+(e.dob?fmtDate(e.dob):'-'),half-2),x+3,dy);
+  doc.text(firstLine('Contact: '+(e.phone||'-'),half-2),x+3+half,dy);
+  dy+=3.6;
+  doc.text(firstLine('Email: '+(e.email||'-'),w-6),x+3,dy);
+  const fy=y+h-3.4;
   doc.setLineWidth(.15);doc.line(x+3,fy-3,x+w-3,fy-3);
-  doc.setFont('helvetica','normal');doc.setFontSize(5.6);doc.setTextColor(...muted);
-  doc.text('Blood group: '+pdfSafe(e.bloodGroup||'-'),x+3,fy+1);
-  doc.text(fmtDate(e.joinDate),x+w-3,fy+1,{align:'right'})}
+  doc.setFont('helvetica','normal');doc.setFontSize(5.3);doc.setTextColor(...muted);
+  doc.text('Blood group: '+pdfSafe(e.bloodGroup||'-'),x+3,fy+0.6);
+  doc.text(fmtDate(e.joinDate),x+w-3,fy+0.6,{align:'right'})}
 function idCardPdf(e){const J=window.jspdf?.jsPDF;if(!J){toast('The PDF tool did not load. Check your connection and reload the page.');return}
   const doc=new J({unit:'mm',format:[CARD_W,CARD_H],orientation:'l'});drawIdCard(doc,e,0,0);
   const company=(settings().company||'Aeroverve Travels').trim().replace(/\s+/g,'_'),name=String(e.name).trim().replace(/\s+/g,'_');
