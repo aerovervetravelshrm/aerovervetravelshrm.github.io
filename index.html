@@ -926,7 +926,7 @@ function offerForm(e){const o=offerDoc(e);
       {name:'salary',label:'Monthly salary',type:'number',min:0,step:'any',value:o.salary,hint:'The letter shows annual CTC as 12× this amount'},
       {name:'probationMonths',label:'Probation (months)',type:'number',min:0,value:o.probationMonths},
       {section:'Terms & conditions'},
-      {name:'terms',label:'Terms shown on the letter',type:'textarea',full:true,value:o.terms,hint:'One point per line. Edit freely for this employee.'},
+      {name:'terms',label:'Terms shown on the letter',type:'textarea',full:true,rows:16,value:o.terms,hint:'One point per line. Add, remove, or edit as many as you like; the box scrolls and resizes.'},
       {section:'Signatory'},
       {name:'signatoryName',label:'Signed by (name)',value:o.signatoryName},
       {name:'signatoryTitle',label:'Signed by (title)',value:o.signatoryTitle},
@@ -1038,7 +1038,7 @@ function pgSettings(){
 let dlg=null;
 function field(f){if(f.section)return `<div class="fsec">${esc(f.section)}</div>`;const id='f-'+f.name,v=f.value??'';let input;
   if(f.type==='select')input=`<select id="${id}" name="${f.name}">${f.options.map(o=>{const [val,lab]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(lab)}</option>`}).join('')}</select>`;
-  else if(f.type==='textarea')input=`<textarea id="${id}" name="${f.name}" rows="3">${esc(v)}</textarea>`;
+  else if(f.type==='textarea')input=`<textarea id="${id}" name="${f.name}" rows="${f.rows||3}" style="resize:vertical">${esc(v)}</textarea>`;
   else if(f.type==='photo'){const pid=id+'-prev';input=`<div class="photofld"><img id="${pid}" class="photoprev" src="${v?esc(v):PHOTO_PLACEHOLDER}" alt=""><div class="photoctl"><input type="file" accept="image/*" data-photo-target="${id}" data-photo-prev="${pid}" aria-label="Upload photo for ${esc(f.label)}"><button type="button" class="btn sm ghost" data-act="photo-clear" data-target="${id}" data-prev="${pid}" ${v?'':'hidden'}>Remove photo</button><input type="hidden" id="${id}" name="${f.name}" value="${esc(v)}"></div></div>`}
   else input=`<input id="${id}" name="${f.name}" type="${f.type||'text'}" value="${esc(v)}" ${f.required?'required':''} ${f.min!=null?`min="${f.min}"`:''} ${f.step?`step="${f.step}"`:''} ${f.placeholder?`placeholder="${esc(f.placeholder)}"`:''}>`;
   return `<label class="fld ${f.full?'full':''}" for="${id}"><span>${esc(f.label)}${f.required?' *':''}</span>${input}${f.hint?`<small>${esc(f.hint)}</small>`:''}</label>`}
