@@ -586,7 +586,7 @@ function leaveForm(l){
 function portalEmpOptionsHtml(selected){return `<option value="">Select your name</option>`+empOptions().map(([v,l])=>`<option value="${esc(v)}" ${v===selected?'selected':''}>${esc(l)}</option>`).join('')}
 function pgRequestLeave(){
   const s=settings();
-  const head=`<div class="pf-head"><img src="logo_transparent.png" alt=""><h1>${esc(s.company||'Aeroverve Travels')}</h1><p class="muted" style="margin:2px 0 0">Employee self-service</p></div>`;
+  const head=`<div class="pf-head"><img src="logo.jpeg" alt=""><h1>${esc(s.company||'Aeroverve Travels')}</h1><p class="muted" style="margin:2px 0 0">Employee self-service</p></div>`;
   if(!S.employees.length)return `<div class="pubform">${head}<div class="card"><p class="muted" style="text-align:center;margin:0">This isn't set up yet. Please contact HR directly.</p></div></div>`;
   const tab=state.portalTab==='balance'?'balance':'request';
   const tabs=`<div class="seg" style="margin:0 auto 14px;width:fit-content">
