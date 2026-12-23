@@ -854,11 +854,21 @@ function idCardsPdfAll(){const J=window.jspdf?.jsPDF;if(!J){toast('The PDF tool 
 function defaultOfferTerms(){return [
   "You will be on probation from your date of joining for the period stated above, during which your performance and conduct will be reviewed.",
   "Your employment may be confirmed, extended, or terminated at the end of the probation period based on your performance.",
-  "Either party may end this employment by giving 30 days' written notice, or payment/salary in lieu of notice, except in cases of misconduct.",
-  "You will be entitled to leave and other benefits as per the company's HR policy in force from time to time.",
-  "You must maintain strict confidentiality of all business, client, and financial information of the company, both during and after your employment.",
-  "You are expected to comply with the company's code of conduct, reporting lines, and working hours as communicated by your manager.",
-  "This offer is subject to verification of the documents, qualifications, and references provided by you."
+  "Once confirmed, either party may end this employment by giving 30 days' written notice, or payment/salary in lieu of notice, except in cases of misconduct; during probation this notice period is reduced to 15 days.",
+  "Your standard working hours will be as communicated by your reporting manager, in line with the company's normal business hours, with reasonable additional hours expected during peak travel seasons.",
+  "You will be entitled to leave and other benefits as per the company's HR policy in force from time to time, and any leave balance is subject to the rules in that policy.",
+  "Your compensation will be reviewed periodically at the company's discretion, based on your performance and the company's policies; any revision will be communicated to you in writing.",
+  "Statutory deductions, including applicable income tax and retirement contributions, will be made from your salary as required by law and company policy.",
+  "As a travel industry professional, you may be required to travel, including escorting tours or groups, at short notice, with expenses reimbursed as per the company's travel policy.",
+  "You must maintain strict confidentiality of all business, client, and financial information of the company, both during and after your employment, and this obligation survives the end of your employment.",
+  "Any work, documents, itineraries, or materials you create in the course of your employment are the property of the company.",
+  "You must not solicit the company's clients, suppliers, or employees for any competing business during your employment and for a reasonable period after it ends.",
+  "You are expected to comply with the company's code of conduct, reporting lines, dress and grooming standards, and working hours as communicated by your manager.",
+  "The company is an equal opportunity employer and expects all employees to treat colleagues and clients with respect, free from harassment or discrimination of any kind.",
+  "You must use the company's booking systems, email, and other equipment responsibly and only for authorised business purposes.",
+  "This offer is subject to verification of the documents, qualifications, and references provided by you, and may be withdrawn if any information is found to be false.",
+  "This letter should be read together with the company's HR policy manual, which may be updated from time to time; in case of conflict, the HR policy manual will prevail.",
+  "This offer and your employment will be governed by the laws applicable at the company's registered location, and any disputes will be subject to the jurisdiction of its courts."
 ].map(l=>'• '+l).join('\n')}
 function offerDoc(e){const d=docOf('offers',e.id),def={role:e.role||'',dept:e.dept||(DEPTS[0]||''),type:e.type||'Full-time',joinDate:e.joinDate||todayISO(),salary:num(e.salary),workLocation:'',probationMonths:num(settings().probationMonths)||6,reportingManager:e.manager?empName(e.manager):'',signatoryName:'',signatoryTitle:'HR Manager',terms:defaultOfferTerms(),issueDate:todayISO(),status:'Draft'};
   return d?{...def,...strip(d)}:def}
