@@ -880,7 +880,7 @@ function offerDoc(e){const d=docOf('offers',e.id),def={role:e.role||'',dept:e.de
   return d?{...def,...strip(d)}:def}
 function offerHtml(o,e){const s=settings(),annual=r2(num(o.salary)*12);
   return `<div class="letter">
-  <div class="letter-head"><div><b>${esc(s.company||'Aeroverve Travels')}</b>${s.address?`<div class="addr">${esc(s.address)}</div>`:''}</div><div class="r"><span class="eyebrow">Offer of employment</span></div></div>
+  <div class="letter-head"><div><b>${esc(s.company||'Aeroverve Travels')}</b>${s.address?`<div class="addr">${esc(s.address)}</div>`:''}</div><div class="r"><span class="eyebrow">Offer of employment</span>${s.companyEmail?`<span class="addr"><b>Email:</b> ${esc(s.companyEmail)}</span>`:''}${s.companyPhone?`<span class="addr"><b>Phone:</b> ${esc(s.companyPhone)}</span>`:''}</div></div>
   <p>Dear ${esc(e.name)},</p>
   <p>We are pleased to offer you the position of <b>${esc(o.role||'—')}</b> in the <b>${esc(o.dept||'—')}</b> department at ${esc(s.company||'Aeroverve Travels')}. This letter sets out the key terms of your employment with us.</p>
   <div class="kv">
@@ -936,12 +936,19 @@ function offerForm(e){const o=offerDoc(e);
     onDelete:docOf('offers',e.id)?()=>{remove('offers',e.id);toast('Offer letter removed')}:null
   })}
 function pdfParas(doc,txt,x,y,maxW,size,lh){doc.setFontSize(size);const ln=doc.splitTextToSize(pdfSafe(txt),maxW);doc.text(ln,x,y);return y+ln.length*lh}
+function drawInlineParts(doc,parts,x,y,align){
+  let total=0;parts.forEach(([t,b])=>{doc.setFont('helvetica',b?'bold':'normal');total+=doc.getTextWidth(t)});
+  let cx=align==='right'?x-total:align==='center'?x-total/2:x;
+  parts.forEach(([t,b])=>{doc.setFont('helvetica',b?'bold':'normal');doc.text(t,cx,y);cx+=doc.getTextWidth(t)})}
 function drawOffer(doc,o,e){
   const s=settings(),W=210,L=25,R=W-25,CX=W/2,teal=[13,107,102],ink=[22,35,43],muted=[93,107,116];
   let y=24;const ensure=hgt=>{if(y+hgt>270){doc.addPage();y=24}};
   try{doc.addImage(LOGO_B64,'JPEG',L,y,16,16)}catch(err){}
   doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...ink);doc.text(pdfSafe(s.company||'Aeroverve Travels'),L+22,y+7);
   if(s.address){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);const al=doc.splitTextToSize(pdfSafe(s.address),58);doc.text(al,L+22,y+12.5)}
+  doc.setFontSize(8);doc.setTextColor(...muted);
+  if(s.companyEmail)drawInlineParts(doc,[['Email: ',true],[pdfSafe(s.companyEmail),false]],R,y+5,'right');
+  if(s.companyPhone)drawInlineParts(doc,[['Phone: ',true],[pdfSafe(s.companyPhone),false]],R,y+10.5,'right');
   y+=27;doc.setDrawColor(...teal);doc.setLineWidth(.6);doc.line(L,y,R,y);y+=14;
   doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(...teal);doc.text('OFFER OF EMPLOYMENT',CX,y,{align:'center'});y+=13;
   doc.setFont('helvetica','normal');doc.setTextColor(...ink);
@@ -980,9 +987,7 @@ function drawOffer(doc,o,e){
   const parts=[];
   if(s.companyEmail)parts.push(['Email: ',true],[pdfSafe(s.companyEmail)+'    ',false]);
   if(s.companyPhone)parts.push(['Phone: ',true],[pdfSafe(s.companyPhone),false]);
-  if(parts.length){doc.setFontSize(8);doc.setTextColor(...muted);
-    let total=0;parts.forEach(([t,b])=>{doc.setFont('helvetica',b?'bold':'normal');total+=doc.getTextWidth(t)});
-    let cx=CX-total/2;parts.forEach(([t,b])=>{doc.setFont('helvetica',b?'bold':'normal');doc.text(t,cx,y+21);cx+=doc.getTextWidth(t)})}}
+  if(parts.length){doc.setFontSize(8);doc.setTextColor(...muted);drawInlineParts(doc,parts,CX,y+21,'center')}}
 function makeOfferPdf(list){const J=window.jspdf?.jsPDF;if(!J){toast('The PDF tool did not load. Check your connection and reload the page.');return null}
   const doc=new J({unit:'mm',format:'a4'});list.forEach((item,i)=>{if(i)doc.addPage();drawOffer(doc,item.o,item.e)});return doc.output('arraybuffer')}
 function offerPdf(e){const o=offerDoc(e),buf=makeOfferPdf([{o,e}]);if(!buf)return;
