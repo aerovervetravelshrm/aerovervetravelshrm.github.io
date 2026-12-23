@@ -899,7 +899,7 @@ function offerHtml(o,e){const s=settings(),annual=r2(num(o.salary)*12);
     <div><span class="small muted">For ${esc(s.company||'Aeroverve Travels')}</span><div class="sig-line"></div><b>${esc(o.signatoryName||'—')}</b><span class="small muted">${esc(o.signatoryTitle||'')}</span></div>
     <div><span class="small muted">Accepted by</span><div class="sig-line"></div><b>${esc(e.name)}</b><span class="small muted">Date: ${fmtDate(o.joinDate)}</span></div>
   </div>
-  <div class="letter-foot"><span class="small muted">This is a system-generated offer letter from Aeroverve Travels HR.</span><img src="${LOGO_B64}" alt=""><b>${esc(s.company||'Aeroverve Travels')}</b>${(s.companyEmail||s.companyPhone)?`<span class="small muted">${[s.companyEmail,s.companyPhone].filter(Boolean).map(esc).join(' · ')}</span>`:''}</div></div>`}
+  <div class="letter-foot"><span class="small muted">This is a system-generated offer letter from Aeroverve Travels HR.</span><img src="${LOGO_B64}" alt=""><b>${esc(s.company||'Aeroverve Travels')}</b>${(s.companyEmail||s.companyPhone)?`<span class="small muted">${[s.companyEmail?`<b>Email:</b> ${esc(s.companyEmail)}`:'',s.companyPhone?`<b>Phone:</b> ${esc(s.companyPhone)}`:''].filter(Boolean).join('&nbsp;&nbsp;·&nbsp;&nbsp;')}</span>`:''}</div></div>`}
 function pgOffers(){
   const h=head('People','Offer letters','Create, edit, and download an offer letter for any employee.',`<button class="btn dl" data-act="offers-pdf-all" ${S.offers.length?'':'disabled'}>Download issued letters (PDF)</button>`);
   if(!S.employees.length)return h+localNotice()+noStaff('Offer letters');
@@ -977,8 +977,12 @@ function drawOffer(doc,o,e){
   doc.text('This is a system-generated offer letter from Aeroverve Travels HR.',CX,y,{align:'center'});y+=7;
   try{doc.addImage(LOGO_B64,'JPEG',CX-6,y,12,12)}catch(err){}
   doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...teal);doc.text(pdfSafe(s.company||'Aeroverve Travels'),CX,y+16,{align:'center'});
-  const contact=[s.companyEmail,s.companyPhone].filter(Boolean).join('  ·  ');
-  if(contact){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);doc.text(pdfSafe(contact),CX,y+21,{align:'center'})}}
+  const parts=[];
+  if(s.companyEmail)parts.push(['Email: ',true],[pdfSafe(s.companyEmail)+'    ',false]);
+  if(s.companyPhone)parts.push(['Phone: ',true],[pdfSafe(s.companyPhone),false]);
+  if(parts.length){doc.setFontSize(8);doc.setTextColor(...muted);
+    let total=0;parts.forEach(([t,b])=>{doc.setFont('helvetica',b?'bold':'normal');total+=doc.getTextWidth(t)});
+    let cx=CX-total/2;parts.forEach(([t,b])=>{doc.setFont('helvetica',b?'bold':'normal');doc.text(t,cx,y+21);cx+=doc.getTextWidth(t)})}}
 function makeOfferPdf(list){const J=window.jspdf?.jsPDF;if(!J){toast('The PDF tool did not load. Check your connection and reload the page.');return null}
   const doc=new J({unit:'mm',format:'a4'});list.forEach((item,i)=>{if(i)doc.addPage();drawOffer(doc,item.o,item.e)});return doc.output('arraybuffer')}
 function offerPdf(e){const o=offerDoc(e),buf=makeOfferPdf([{o,e}]);if(!buf)return;
