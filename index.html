@@ -896,42 +896,42 @@ function offerForm(e){const o=offerDoc(e);
   })}
 function pdfParas(doc,txt,x,y,maxW,size,lh){doc.setFontSize(size);const ln=doc.splitTextToSize(pdfSafe(txt),maxW);doc.text(ln,x,y);return y+ln.length*lh}
 function drawOffer(doc,o,e){
-  const s=settings(),W=210,L=20,R=W-20,CX=W/2,teal=[13,107,102],ink=[22,35,43],muted=[93,107,116];
-  let y=20;const ensure=hgt=>{if(y+hgt>278){doc.addPage();y=20}};
-  try{doc.addImage(LOGO_B64,'JPEG',L,y,15,15)}catch(err){}
-  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...ink);doc.text(pdfSafe(s.company||'Aeroverve Travels'),L+19,y+6);
-  if(s.address){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);const al=doc.splitTextToSize(pdfSafe(s.address),65);doc.text(al,L+19,y+11)}
-  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...muted);doc.text('Date: '+fmtDate(o.issueDate||todayISO()),R,y+5,{align:'right'});
-  y+=22;doc.setDrawColor(...teal);doc.setLineWidth(.6);doc.line(L,y,R,y);y+=10;
-  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(...teal);doc.text('OFFER OF EMPLOYMENT',CX,y,{align:'center'});y+=10;
+  const s=settings(),W=210,L=25,R=W-25,CX=W/2,teal=[13,107,102],ink=[22,35,43],muted=[93,107,116];
+  let y=24;const ensure=hgt=>{if(y+hgt>270){doc.addPage();y=24}};
+  try{doc.addImage(LOGO_B64,'JPEG',L,y,16,16)}catch(err){}
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...ink);doc.text(pdfSafe(s.company||'Aeroverve Travels'),L+22,y+7);
+  if(s.address){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);const al=doc.splitTextToSize(pdfSafe(s.address),58);doc.text(al,L+22,y+12.5)}
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...muted);doc.text('Date: '+fmtDate(o.issueDate||todayISO()),R,y+6,{align:'right'});
+  y+=27;doc.setDrawColor(...teal);doc.setLineWidth(.6);doc.line(L,y,R,y);y+=14;
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(...teal);doc.text('OFFER OF EMPLOYMENT',CX,y,{align:'center'});y+=13;
   doc.setFont('helvetica','normal');doc.setTextColor(...ink);
-  y=pdfParas(doc,'Dear '+e.name+',',L,y,R-L,10.5,5)+4;
-  y=pdfParas(doc,`We are pleased to offer you the position of ${o.role||'the role discussed'} in the ${o.dept||'—'} department at ${s.company||'Aeroverve Travels'}. This letter sets out the key terms of your employment with us.`,L,y,R-L,10.5,5)+6;
+  y=pdfParas(doc,'Dear '+e.name+',',L,y,R-L,10.5,5.8)+7;
+  y=pdfParas(doc,`We are pleased to offer you the position of ${o.role||'the role discussed'} in the ${o.dept||'—'} department at ${s.company||'Aeroverve Travels'}. This letter sets out the key terms of your employment with us.`,L,y,R-L,10.5,5.8)+11;
   const annual=r2(num(o.salary)*12);
   const rows=[['Designation',o.role||'—'],['Department',o.dept||'—'],['Employment type',o.type||'—'],['Date of joining',fmtDate(o.joinDate)],['Work location',o.workLocation||'—'],['Reporting to',o.reportingManager||'—'],['Monthly salary',moneyPlain(num(o.salary))],['Annual CTC',moneyPlain(annual)]];
-  const rh=7,boxH=Math.ceil(rows.length/2)*rh+6;ensure(boxH+8);
+  const rh=10,rowsPerCol=Math.ceil(rows.length/2),boxH=rowsPerCol*rh+9;ensure(boxH+12);
   doc.setFillColor(238,243,244);doc.rect(L,y,R-L,boxH,'F');
-  const colW=(R-L)/2;
-  rows.forEach(([k,v],i)=>{const col=i%2,rowI=Math.floor(i/2),bx=L+col*colW,by=y+6+rowI*rh;
-    doc.setFont('helvetica','bold');doc.setFontSize(7.8);doc.setTextColor(...muted);doc.text(pdfSafe(k.toUpperCase()),bx+5,by);
-    doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...ink);doc.text(pdfSafe(String(v)),bx+5,by+4.3)});
-  y+=boxH+10;
-  ensure(10);doc.setFont('helvetica','bold');doc.setFontSize(11.5);doc.setTextColor(...teal);doc.text('TERMS & CONDITIONS',L,y);y+=7;
+  const gutter=8,colW=(R-L-gutter)/2,col0=L+8,col1=L+colW+gutter+2;
+  rows.forEach(([k,v],i)=>{const col=i%2,rowI=Math.floor(i/2),bx=col===0?col0:col1,by=y+10+rowI*rh;
+    doc.setFont('helvetica','bold');doc.setFontSize(7.8);doc.setTextColor(...muted);doc.text(pdfSafe(k.toUpperCase()),bx,by);
+    doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...ink);doc.text(pdfSafe(String(v)),bx,by+5)});
+  y+=boxH+14;
+  ensure(14);doc.setFont('helvetica','bold');doc.setFontSize(11.5);doc.setTextColor(...teal);doc.text('TERMS & CONDITIONS',L,y);y+=10;
   doc.setFont('helvetica','normal');doc.setTextColor(...ink);
   (o.terms||'').split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{
     const clean=l.replace(/^[•\-*]\s*/,'');doc.setFontSize(10);
-    const ln=doc.splitTextToSize(pdfSafe(clean),R-L-6);ensure(ln.length*5+3);
-    doc.setFont('helvetica','bold');doc.text('•',L,y);doc.setFont('helvetica','normal');doc.text(ln,L+6,y);y+=ln.length*5+3});
-  y+=4;ensure(10);
-  y=pdfParas(doc,'Please sign and return a copy of this letter to indicate your acceptance of this offer and its terms. We look forward to welcoming you to the team.',L,y,R-L,10.5,5)+16;
-  ensure(26);const sigY=y;
-  doc.setDrawColor(...muted);doc.setLineWidth(.2);doc.line(L,sigY,L+72,sigY);doc.line(R-72,sigY,R,sigY);
+    const ln=doc.splitTextToSize(pdfSafe(clean),R-L-9);ensure(ln.length*5.6+5);
+    doc.setFont('helvetica','bold');doc.text('•',L+1,y);doc.setFont('helvetica','normal');doc.text(ln,L+8,y);y+=ln.length*5.6+5});
+  y+=6;ensure(14);
+  y=pdfParas(doc,'Please sign and return a copy of this letter to indicate your acceptance of this offer and its terms. We look forward to welcoming you to the team.',L,y,R-L,10.5,5.8)+22;
+  ensure(30);const sigY=y;
+  doc.setDrawColor(...muted);doc.setLineWidth(.2);doc.line(L,sigY,L+75,sigY);doc.line(R-75,sigY,R,sigY);
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);
-  doc.text('For '+(s.company||'Aeroverve Travels'),L,sigY-3);doc.text('Accepted by',R-72,sigY-3);
+  doc.text('For '+(s.company||'Aeroverve Travels'),L,sigY-4);doc.text('Accepted by',R-75,sigY-4);
   doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(...ink);
-  doc.text(pdfSafe(o.signatoryName||'—'),L,sigY+5);doc.text(pdfSafe(e.name),R-72,sigY+5);
+  doc.text(pdfSafe(o.signatoryName||'—'),L,sigY+6);doc.text(pdfSafe(e.name),R-75,sigY+6);
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);
-  doc.text(pdfSafe(o.signatoryTitle||''),L,sigY+9.5);doc.text('Date: ____________',R-72,sigY+9.5)}
+  doc.text(pdfSafe(o.signatoryTitle||''),L,sigY+11);doc.text('Date: ____________',R-75,sigY+11)}
 function makeOfferPdf(list){const J=window.jspdf?.jsPDF;if(!J){toast('The PDF tool did not load. Check your connection and reload the page.');return null}
   const doc=new J({unit:'mm',format:'a4'});list.forEach((item,i)=>{if(i)doc.addPage();drawOffer(doc,item.o,item.e)});return doc.output('arraybuffer')}
 function offerPdf(e){const o=offerDoc(e),buf=makeOfferPdf([{o,e}]);if(!buf)return;
