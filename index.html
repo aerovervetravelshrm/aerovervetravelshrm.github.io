@@ -894,7 +894,7 @@ function offerHtml(o,e){const s=settings(),annual=r2(num(o.salary)*12);
   <p>Please sign and return a copy of this letter to indicate your acceptance of this offer and its terms. We look forward to welcoming you to the team.</p>
   <div class="sign-row">
     <div><span class="small muted">For ${esc(s.company||'Aeroverve Travels')}</span><div class="sig-line"></div><b>${esc(o.signatoryName||'—')}</b><span class="small muted">${esc(o.signatoryTitle||'')}</span></div>
-    <div><span class="small muted">Accepted by</span><div class="sig-line"></div><b>${esc(e.name)}</b><span class="small muted">Date: _______________</span></div>
+    <div><span class="small muted">Accepted by</span><div class="sig-line"></div><b>${esc(e.name)}</b><span class="small muted">Date: ${fmtDate(o.joinDate)}</span></div>
   </div>
   <div class="letter-foot"><img src="${LOGO_B64}" alt=""><b>${esc(s.company||'Aeroverve Travels')}</b></div></div>`}
 function pgOffers(){
@@ -968,7 +968,7 @@ function drawOffer(doc,o,e){
   doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(...ink);
   doc.text(pdfSafe(o.signatoryName||'—'),L,sigY+6);doc.text(pdfSafe(e.name),R-75,sigY+6);
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);
-  doc.text(pdfSafe(o.signatoryTitle||''),L,sigY+11);doc.text('Date: ____________',R-75,sigY+11);
+  doc.text(pdfSafe(o.signatoryTitle||''),L,sigY+11);doc.text('Date: '+fmtDate(o.joinDate),R-75,sigY+11);
   y=sigY+20;ensure(26);
   try{doc.addImage(LOGO_B64,'JPEG',CX-6,y,12,12)}catch(err){}
   doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...teal);doc.text(pdfSafe(s.company||'Aeroverve Travels'),CX,y+16,{align:'center'})}
