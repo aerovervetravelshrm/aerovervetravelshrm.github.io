@@ -182,6 +182,9 @@ td .who span{font-size:12px;color:var(--muted)}
 .letter .sign-row{display:flex;justify-content:space-between;gap:24px;margin-top:8px;flex-wrap:wrap}
 .letter .sign-row>div{display:flex;flex-direction:column;min-width:160px}
 .letter .sig-line{border-bottom:1px solid var(--p-line);height:32px;margin:14px 0 4px}
+.letter-foot{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:12px;padding-top:14px;border-top:1px dashed var(--p-line)}
+.letter-foot img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.letter-foot b{font-family:var(--f-display);font-size:12px;color:#0D6B66}
 
 /* ID card */
 .idcard-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
@@ -892,7 +895,8 @@ function offerHtml(o,e){const s=settings(),annual=r2(num(o.salary)*12);
   <div class="sign-row">
     <div><span class="small muted">For ${esc(s.company||'Aeroverve Travels')}</span><div class="sig-line"></div><b>${esc(o.signatoryName||'—')}</b><span class="small muted">${esc(o.signatoryTitle||'')}</span></div>
     <div><span class="small muted">Accepted by</span><div class="sig-line"></div><b>${esc(e.name)}</b><span class="small muted">Date: _______________</span></div>
-  </div></div>`}
+  </div>
+  <div class="letter-foot"><img src="${LOGO_B64}" alt=""><b>${esc(s.company||'Aeroverve Travels')}</b></div></div>`}
 function pgOffers(){
   const h=head('People','Offer letters','Create, edit, and download an offer letter for any employee.',`<button class="btn dl" data-act="offers-pdf-all" ${S.offers.length?'':'disabled'}>Download issued letters (PDF)</button>`);
   if(!S.employees.length)return h+localNotice()+noStaff('Offer letters');
@@ -964,7 +968,10 @@ function drawOffer(doc,o,e){
   doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(...ink);
   doc.text(pdfSafe(o.signatoryName||'—'),L,sigY+6);doc.text(pdfSafe(e.name),R-75,sigY+6);
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);
-  doc.text(pdfSafe(o.signatoryTitle||''),L,sigY+11);doc.text('Date: ____________',R-75,sigY+11)}
+  doc.text(pdfSafe(o.signatoryTitle||''),L,sigY+11);doc.text('Date: ____________',R-75,sigY+11);
+  y=sigY+20;ensure(26);
+  try{doc.addImage(LOGO_B64,'JPEG',CX-6,y,12,12)}catch(err){}
+  doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...teal);doc.text(pdfSafe(s.company||'Aeroverve Travels'),CX,y+16,{align:'center'})}
 function makeOfferPdf(list){const J=window.jspdf?.jsPDF;if(!J){toast('The PDF tool did not load. Check your connection and reload the page.');return null}
   const doc=new J({unit:'mm',format:'a4'});list.forEach((item,i)=>{if(i)doc.addPage();drawOffer(doc,item.o,item.e)});return doc.output('arraybuffer')}
 function offerPdf(e){const o=offerDoc(e),buf=makeOfferPdf([{o,e}]);if(!buf)return;
