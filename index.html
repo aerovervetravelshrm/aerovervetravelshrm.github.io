@@ -854,24 +854,27 @@ function idCardsPdfAll(){const J=window.jspdf?.jsPDF;if(!J){toast('The PDF tool 
   download(`${company}_ID_Cards.pdf`,doc.output('arraybuffer'))}
 
 /* ---------- Offer letters ---------- */
-function defaultOfferTerms(){return [
-  "You will be on probation from your date of joining for the period stated above, during which your performance and conduct will be reviewed.",
-  "Your employment may be confirmed, extended, or terminated at the end of the probation period based on your performance.",
-  "Once confirmed, either party may end this employment by giving 30 days' written notice, or payment/salary in lieu of notice, except in cases of misconduct; during probation this notice period is reduced to 15 days.",
-  "Your standard working hours will be as communicated by your reporting manager, in line with the company's normal business hours, with reasonable additional hours expected during peak travel seasons.",
-  "You will be entitled to leave and other benefits as per the company's HR policy in force from time to time, and any leave balance is subject to the rules in that policy.",
-  "Your compensation will be reviewed periodically at the company's discretion, based on your performance and the company's policies; any revision will be communicated to you in writing.",
-  "Statutory deductions, including applicable income tax and retirement contributions, will be made from your salary as required by law and company policy.",
-  "As a travel industry professional, you may be required to travel, including escorting tours or groups, at short notice, with expenses reimbursed as per the company's travel policy.",
-  "You must maintain strict confidentiality of all business, client, and financial information of the company, both during and after your employment, and this obligation survives the end of your employment.",
-  "Any work, documents, itineraries, or materials you create in the course of your employment are the property of the company.",
-  "You must not solicit the company's clients, suppliers, or employees for any competing business during your employment and for a reasonable period after it ends.",
-  "You are expected to comply with the company's code of conduct, reporting lines, dress and grooming standards, and working hours as communicated by your manager.",
-  "The company is an equal opportunity employer and expects all employees to treat colleagues and clients with respect, free from harassment or discrimination of any kind.",
-  "You must use the company's booking systems, email, and other equipment responsibly and only for authorised business purposes.",
-  "This offer is subject to verification of the documents, qualifications, and references provided by you, and may be withdrawn if any information is found to be false.",
-  "This letter should be read together with the company's HR policy manual, which may be updated from time to time; in case of conflict, the HR policy manual will prevail.",
-  "This offer and your employment will be governed by the laws applicable at the company's registered location, and any disputes will be subject to the jurisdiction of its courts."
+function defaultOfferTerms(){const s=settings(),week=s.weekOff==='satsun'?'5-day':'6-day';return [
+  "You will be on probation from your date of joining for the period stated above, during which your performance, conduct, and suitability for the role will be formally reviewed by your reporting manager.",
+  "Your employment may be confirmed in writing at the end of the probation period, or the probation period may be extended at the company's discretion if a further review is needed; the company may also end your employment during probation without assigning a reason, subject to the notice period below.",
+  "Once confirmed, either you or the company may end this employment by giving 30 days' written notice, or payment/salary in lieu of notice; during probation this notice period is reduced to 15 days. The company reserves the right to terminate your employment without notice in cases of proven misconduct, fraud, or a serious breach of these terms.",
+  `Your standard working hours will be set out by your reporting manager in line with the company's normal business hours across a ${week} working week, with reasonable additional hours expected during peak travel seasons and around client deadlines; any overtime is governed by the company's policy in force at the time.`,
+  `You will be entitled to ${num(s.annual)||20} days of annual leave, ${num(s.sick)||10} days of sick leave, and ${num(s.casual)||6} days of casual leave each year, in addition to public holidays, as per the company's HR policy; unused leave is carried forward, encashed, or lapsed as that policy provides.`,
+  "Your compensation will be reviewed at least once a year, ordinarily aligned with the company's annual appraisal cycle, based on your performance, your role, and the company's overall performance; any revision will be communicated to you in writing and remains at the company's discretion.",
+  `Statutory deductions, including applicable income tax and ${esc(s.retireLabel||'retirement fund')} contributions, will be made from your salary each pay cycle as required by law and the company's payroll policy.`,
+  "As a travel industry professional, you may be required to travel for work, including escorting tours, groups, or site inspections, at short notice and for extended periods; reasonable travel, accommodation, and related expenses will be reimbursed as per the company's travel policy.",
+  "You and your immediate family may, at the company's discretion, be eligible for staff travel concessions or familiarisation trips, subject to availability and the staff travel policy in force at the time.",
+  "You must maintain strict confidentiality of all business, client, supplier, and financial information of the company, including booking records and the personal data of clients, both during and for a reasonable period after your employment; this obligation survives the end of your employment regardless of how it ends.",
+  "You must handle client and company data in line with applicable data protection and privacy laws, and must not copy, remove, or disclose such data except as needed to perform your role.",
+  "Any work, documents, itineraries, client lists, marketing material, or other materials you create or contribute to in the course of your employment are the property of the company, and you assign to the company any intellectual property rights arising from that work.",
+  "You must not, during your employment and for a reasonable period after it ends, solicit the company's clients, suppliers, or employees away from the company, or engage in any business that directly competes with it, without the company's prior written consent.",
+  "You are expected to comply with the company's code of conduct, reporting lines, dress and grooming standards appropriate to a client-facing role, and working hours as communicated by your manager, and to represent the company professionally at all times.",
+  "The company is an equal opportunity employer and expects all employees to treat colleagues, clients, and partners with respect, free from harassment, bullying, or discrimination of any kind; any concerns may be raised through the company's grievance redressal process.",
+  "You must use the company's booking systems (GDS), email, computers, and other equipment responsibly and only for authorised business purposes, and must return all company property, access cards, and equipment on your last day of employment.",
+  "This offer is subject to verification of the documents, qualifications, references, and any background checks provided by or conducted on you, and may be withdrawn, or your employment terminated, if any information is found to be false or misleading.",
+  "This letter should be read together with the company's HR policy manual and any other policies issued from time to time, which form part of the terms of your employment; in case of conflict, the HR policy manual will prevail unless this letter expressly states otherwise.",
+  "This offer and your employment will be governed by the laws applicable at the company's registered location, and any disputes arising from it will be subject to the exclusive jurisdiction of the courts at that location.",
+  "This letter, once signed by you, constitutes the entire agreement between you and the company regarding your employment, and supersedes any prior discussions or representations, whether written or oral."
 ].map(l=>'• '+l).join('\n')}
 function offerDoc(e){const d=docOf('offers',e.id),def={role:e.role||'',dept:e.dept||(DEPTS[0]||''),type:e.type||'Full-time',joinDate:e.joinDate||todayISO(),salary:num(e.salary),workLocation:'',probationMonths:num(settings().probationMonths)||6,reportingManager:e.manager?empName(e.manager):'',signatoryName:'',signatoryTitle:'HR Manager',terms:defaultOfferTerms(),issueDate:todayISO(),status:'Draft'};
   return d?{...def,...strip(d)}:def}
@@ -896,7 +899,7 @@ function offerHtml(o,e){const s=settings(),annual=r2(num(o.salary)*12);
     <div><span class="small muted">For ${esc(s.company||'Aeroverve Travels')}</span><div class="sig-line"></div><b>${esc(o.signatoryName||'—')}</b><span class="small muted">${esc(o.signatoryTitle||'')}</span></div>
     <div><span class="small muted">Accepted by</span><div class="sig-line"></div><b>${esc(e.name)}</b><span class="small muted">Date: ${fmtDate(o.joinDate)}</span></div>
   </div>
-  <div class="letter-foot"><img src="${LOGO_B64}" alt=""><b>${esc(s.company||'Aeroverve Travels')}</b></div></div>`}
+  <div class="letter-foot"><span class="small muted">This is a system-generated offer letter from Aeroverve Travels HR.</span><img src="${LOGO_B64}" alt=""><b>${esc(s.company||'Aeroverve Travels')}</b></div></div>`}
 function pgOffers(){
   const h=head('People','Offer letters','Create, edit, and download an offer letter for any employee.',`<button class="btn dl" data-act="offers-pdf-all" ${S.offers.length?'':'disabled'}>Download issued letters (PDF)</button>`);
   if(!S.employees.length)return h+localNotice()+noStaff('Offer letters');
@@ -969,7 +972,9 @@ function drawOffer(doc,o,e){
   doc.text(pdfSafe(o.signatoryName||'—'),L,sigY+6);doc.text(pdfSafe(e.name),R-75,sigY+6);
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);
   doc.text(pdfSafe(o.signatoryTitle||''),L,sigY+11);doc.text('Date: '+fmtDate(o.joinDate),R-75,sigY+11);
-  y=sigY+20;ensure(26);
+  y=sigY+20;ensure(32);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);
+  doc.text('This is a system-generated offer letter from Aeroverve Travels HR.',CX,y,{align:'center'});y+=7;
   try{doc.addImage(LOGO_B64,'JPEG',CX-6,y,12,12)}catch(err){}
   doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...teal);doc.text(pdfSafe(s.company||'Aeroverve Travels'),CX,y+16,{align:'center'})}
 function makeOfferPdf(list){const J=window.jspdf?.jsPDF;if(!J){toast('The PDF tool did not load. Check your connection and reload the page.');return null}
